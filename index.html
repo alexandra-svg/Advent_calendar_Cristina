@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advent Calendar</title>
+<style>
+:root{
+  --bg1:#0b0b0b;
+  --bg2:#2e003e;
+  --window-bg:#1c001f;
+  --window-border:#a3a3a3;
+  --text-color:#f5f5f5;
+  --accent:#9a59b5;
+  --hover-accent:#c187e0;
+  --opened-bg:#800020; /* visiniu */
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  min-height:100vh;
+  background: linear-gradient(180deg, var(--bg1), var(--bg2));
+  font-family: 'Garamond', serif;
+  color: var(--text-color);
+  display:flex;
+  justify-content:center;
+  padding:36px 18px 80px;
+  overflow-x:hidden;
+  position:relative;
+}
+header{
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  z-index:1000;
+}
+header h1{
+  margin:0;
+  font-family: 'Cinzel', serif;
+  font-size:32px;
+  color: #800020; /* visiniu */
+  text-shadow: 0 0 6px #000;
+}
+header p{
+  margin-top:6px;
+  font-size:14px;
+  color: #ddd;
+}
+.wrap{
+  width:min(980px,94vw);
+  max-width:980px;
+  margin-top:90px;
+}
+.roof{
+  width:100%;
+  height:140px;
+  background: linear-gradient(180deg,#3c001f,#1b000f);
+  border-radius: 50% 50% 10px 10px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+  margin-bottom:-40px;
+  position:relative;
+}
+.house{
+  background: linear-gradient(180deg, #2b001f, #1c0010);
+  border:6px solid var(--window-border);
+  border-radius:18px;
+  padding:36px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.55), inset 0 6px 16px rgba(255,255,255,0.03);
+  position:relative;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:14px;
+}
+.window{
+  background: var(--window-bg);
+  border: 3px solid var(--window-border);
+  height:80px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  font-weight:700;
+  color: var(--text-color);
+  cursor:pointer;
+  position:relative;
+  border-radius:6px 6px 12px 12px;
+  transition: all 0.2s ease;
+  font-family:'Cinzel', serif;
+}
+.window.big{ height:120px; font-size:26px;}
+.window:hover{
+  box-shadow:0 0 15px var(--hover-accent);
+  transform: translateY(-4px) scale(1.05);
+}
+/* Trandafiri si linii */
+.window::after{
+  content:"🌹";
+  position:absolute;
+  top:-6px;
+  right:-6px;
+  font-size:18px;
+}
+.window::before{
+  content:"💀";
+  position:absolute;
+  bottom:-6px;
+  left:-6px;
+  font-size:18px;
+}
+.window span.line{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:2px;
+  background:white;
+}
+.overlay{
+  position:fixed;
+  inset:0;
+  background: rgba(0,0,0,0.8);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:10000;
+}
+.modal-content{
+  background:#1c001f;
+  border-radius:12px;
+  padding:20px;
+  max-width:400px;
+  width:90%;
+  box-shadow:0 12px 40px rgba(0,0,0,0.8);
+  color: #f5f5f5;
+  font-family:'Garamond', serif;
+}
+.modal-header{
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:12px;
+  color: #800020; /* visiniu */
+  text-align:center;
+}
+.modal-text{
+  white-space: pre-line;
+  line-height:1.5;
+  font-size:15px;
+}
+.close-btn{
+  margin-top:15px;
+  background: #800020; /* visiniu */
+  color:#fff;
+  padding:10px 16px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  width:100%;
+  font-weight:600;
+}
+.close-btn:hover{
+  background: #c00040;
+}
+/* Snow */
+.snowflake{
+  position: fixed;
+  top:-10px;
+  width:8px;
+  height:8px;
+  background:white;
+  border-radius:50%;
+  opacity:0.8;
+  filter: drop-shadow(0 0 4px #fff);
+  animation: fall linear infinite;
+  z-index:9998;
+}
+@keyframes fall{
+  0%{ transform: translateY(-10px) translateX(0) rotate(0deg); opacity:0.8;}
+  100%{ transform: translateY(110vh) translateX(30px) rotate(360deg); opacity:0.3;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Advent Calendar</h1>
+  <p>24 Things I Love About You ❤️</p>
+</header>
+
+<div class="wrap">
+  <div class="roof"></div>
+  <div class="house">
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<script>
+const largeIndexes=[2,5,9,13,18,23];
+
+const messages={
+1:"Talentul tău, efectiv pari că te pricepi la orice si daca nu te descurci oricum",
+2:"Cât de repede înveți lucruri noi",
+3:"Recomandarile tale, in special la carti care te distrug psihic",
+4:"Loialitatea ta",
+5:"Umorul tau",
+6:"Faptul că pot avea încredere totală în tine si stiu ca orice iti zic ramane la tine",
+7:"Cât de understanding ești",
+8:"Faptul că nu vezi lucrurile doar dintr-o singură perspectivă",
+9:"Cât de deschisă ești ca om",
+10:"Că ești superbă – în toate sensurile, nu doar fizic",
+11:"Faptul că avem valori atât de similare si pot vorbi cu tine subiecte pe care nu le pot deschide cu oricine",
+12:"Cât de supportive ești",
+13:"Că nu simt niciodată că e competiție între noi, doar susținere",
+14:"Cât de loving ești… chiar daca nu pari din exterior",
+15:"Ca nu esti o persoana care judeca, stiu ca orice ti-as spune nu m-ai judeca",
+16:"Admir rabdarea ta (si sincer nu stiu de unde ai atata cateodata)",
+17:"Imi place ca esti tu orice ar fi si nu te lasi influentata de ceilalti",
+18:"Cand intri intr-o camera o luminezi si emani o energie de care oamenii vor sa se inconjoare",
+19:"Ca esti descurcareata",
+20:"Ca esti incapatanta",
+21:"Sensibilitatea ta frumoasa, chiar și părțile pe care nu le arăți tuturor",
+22:"Faptul că pot fi eu 100% lângă tine, fără filtre",
+23:"Cat de mult a evoluat prietenia noastra si orice s-ar intampla stiu ca poate sa mai mearga doar in sus",
+24:"Nu sunt cea mai buna la capitolul exprimare a ce simt sau ce gandesc, sper ca am reusit macar cat de cat. In fond vreau sa stii ca te apreciez enorm si ma bucur ca te am in viata mea. Esti o persoana incredibil de speciala, sa nu uiti niciodata asta. ❤️"
+};
+
+const grid=document.getElementById("grid");
+
+for(let i=1;i<=24;i++){
+  const w=document.createElement("div");
+  w.classList.add("window");
+  if(largeIndexes.includes(i)) w.classList.add("big");
+  const line=document.createElement("span");
+  line.className="line";
+  w.appendChild(line);
+  w.textContent=i;
+  w.onclick=()=>open(i,w);
+  grid.appendChild(w);
+}
+
+function open(day,win){
+  // Schimb background-ul ferestrei la deschidere
+  win.style.backgroundColor="var(--opened-bg)";
+  
+  const overlay=document.createElement("div");
+  overlay.className="overlay";
+  const modal=document.createElement("div");
+  modal.className="modal-content";
+  modal.innerHTML=`
+    <div class="modal-header">Ziua ${day}</div>
+    <div class="modal-text">${messages[day]}</div>
+    <button class="close-btn" onclick="this.closest('.overlay').remove()">Închide</button>
+  `;
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+}
+
+/* Snow generation */
+function createSnow(count=50){
+  for(let i=0;i<count;i++){
+    const flake=document.createElement('div');
+    flake.className='snowflake';
+    flake.style.left=Math.random()*100+'vw';
+    flake.style.animationDuration=(4+Math.random()*6)+'s';
+    flake.style.animationDelay=Math.random()*4+'s';
+    document.body.appendChild(flake);
+  }
+}
+createSnow();
+</script>
+
+</body>
+</html>
